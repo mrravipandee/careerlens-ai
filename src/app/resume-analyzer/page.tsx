@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, RotateCcw, Zap, Target, TrendingUp } from 'lucide-react';
+import { Download, RotateCcw, Zap, Target, TrendingUp, AlertCircle, BookmarkCheck } from 'lucide-react';
 
 // Import Components
 import UploadBox from '@/components/resume-analyzer/UploadBox';
@@ -13,105 +13,30 @@ import KeywordMatch from '@/components/resume-analyzer/KeywordMatch';
 import ResumeStrengths from '@/components/resume-analyzer/ResumeStrengths';
 import ImprovementSuggestions from '@/components/resume-analyzer/ImprovementSuggestions';
 import JobRoleMatch from '@/components/resume-analyzer/JobRoleMatch';
+import CourseRecommendations from '@/components/resume-analyzer/CourseRecommendations';
+import CareerGapAnalysis from '@/components/resume-analyzer/CareerGapAnalysis';
 
-// Sample data
-const sampleAnalysisData = {
-  overallScore: 78,
-  atsScore: 82,
-  strengths: [
-    {
-      title: "Clear Work Experience",
-      description: "Your work history is well-structured and easy to follow with clear timelines",
-      impact: "high" as const
-    },
-    {
-      title: "Relevant Skills Section",
-      description: "Technical skills are prominently displayed and highly relevant to target roles",
-      impact: "high" as const
-    },
-    {
-      title: "Professional Formatting",
-      description: "Clean layout with good use of whitespace and readable fonts",
-      impact: "medium" as const
-    }
-  ],
-  improvements: [
-    {
-      title: "Add Quantifiable Achievements",
-      description: "Include metrics and numbers to showcase your impact and accomplishments",
-      impact: "high" as const,
-      action: "Add numbers like 'increased efficiency by 30%'"
-    },
-    {
-      title: "Optimize Resume Length",
-      description: "Consider reducing to 2 pages for better readability and ATS compatibility",
-      impact: "medium" as const,
-      action: "Remove older or less relevant experiences"
-    },
-    {
-      title: "Include Projects Section",
-      description: "Add personal projects to demonstrate practical application of your skills",
-      impact: "high" as const,
-      action: "Showcase 2-3 key projects with technologies used"
-    }
-  ],
-  keywordMatches: {
-    "Technical Skills": ["JavaScript", "React", "Node.js", "Python", "SQL"],
-    "Soft Skills": ["Leadership", "Communication", "Problem Solving", "Teamwork"],
-    "Tools & Technologies": ["Git", "Docker", "AWS", "MongoDB", "Jenkins"]
-  },
-  atsData: {
-    matches: ["JavaScript", "React", "Node.js", "API Development", "Agile"],
-    missing: ["TypeScript", "GraphQL", "CI/CD", "Testing", "Microservices"]
-  },
-  jobMatches: [
-    { 
-      title: "Frontend Developer", 
-      industry: "Technology", 
-      match: 92,
-      salary: "$85K - $110K",
-      location: "Remote",
-      growth: "High"
-    },
-    { 
-      title: "Full Stack Engineer", 
-      industry: "Software", 
-      match: 85,
-      salary: "$90K - $120K",
-      location: "Hybrid",
-      growth: "Very High"
-    },
-    { 
-      title: "UI/UX Developer", 
-      industry: "Design & Tech", 
-      match: 78,
-      salary: "$80K - $105K",
-      location: "On-site",
-      growth: "Medium"
-    }
-  ]
-};
+// Import types and API helper
+import { analyzeResume, transformAnalysisData, TransformedAnalysisData } from '@/types/resumeAnalysis';
+
+// Analysis data interface for component state - use the transformed type
+type AnalysisData = TransformedAnalysisData;
 
 export default function ResumeAnalyzerPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [targetJobRole, setTargetJobRole] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisComplete, setIsAnalysisComplete] = useState(false);
+  const [analysisData, setAnalysisData] = useState<AnalysisData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileUpload = (file: File) => {
-    if (file && (file.type === 'application/pdf' || 
-                 file.type === 'application/msword' || 
-                 file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')) {
+    if (file && file.type === 'application/pdf') {
       setUploadedFile(file);
-      setIsAnalyzing(true);
-      
-      // Simulate analysis process
-      setTimeout(() => {
-        setIsAnalyzing(false);
-        setIsAnalysisComplete(true);
-      }, 3000);
+      setError(null);
     } else {
-      alert('Please upload a PDF, DOC, or DOCX file');
+      alert('Please upload a PDF file');
     }
   };
 
@@ -136,6 +61,9 @@ export default function ResumeAnalyzerPage() {
     setUploadedFile(null);
     setIsAnalysisComplete(false);
     setIsAnalyzing(false);
+    setAnalysisData(null);
+    setError(null);
+    setTargetJobRole('');
   };
 
   const handleDownloadReport = () => {
@@ -143,13 +71,21 @@ export default function ResumeAnalyzerPage() {
     alert('Downloading your comprehensive resume analysis report...');
   };
 
-  const handleAnalyzeResume = () => {
-    if (uploadedFile && !isAnalyzing && !analysisComplete) {
-      setIsAnalyzing(true);
-      setTimeout(() => {
-        setIsAnalyzing(false);
-        setIsAnalysisComplete(true);
-      }, 3000);
+  const handleAnalyzeResume = async () => {
+    if (!uploadedFile || isAnalyzing || analysisComplete) return;
+    
+    setIsAnalyzing(true);
+    setError(null);
+
+    try {
+      const response = await analyzeResume(uploadedFile, targetJobRole || undefined);
+      const transformedData = transformAnalysisData(response.data, response.analysisId);
+      setAnalysisData(transformedData);
+      setIsAnalysisComplete(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to analyze resume');
+    } finally {
+      setIsAnalyzing(false);
     }
   };
 
@@ -214,7 +150,7 @@ export default function ResumeAnalyzerPage() {
   }
 
   // Analysis Complete - Show Results
-  if (analysisComplete) {
+  if (analysisComplete && analysisData) {
     return (
       <div className="min-h-screen bg-background py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -223,6 +159,12 @@ export default function ResumeAnalyzerPage() {
             <h1 className="text-3xl font-bold text-primary mb-2">Resume Analysis Complete</h1>
             <p className="text-secondary mb-6">
               Comprehensive analysis of your resume with actionable insights
+              {analysisData.analysisId && (
+                <span className="block text-xs text-secondary/70 mt-1">
+                  <BookmarkCheck className="w-3 h-3 inline mr-1" />
+                  Analysis saved • ID: {analysisData.analysisId.slice(-8)}
+                </span>
+              )}
             </p>
             
             <div className="flex flex-wrap gap-4 justify-center">
@@ -248,30 +190,36 @@ export default function ResumeAnalyzerPage() {
             {/* Score Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <ScoreCard
-                score={sampleAnalysisData.overallScore}
+                score={analysisData.overallScore}
                 title="Overall Resume Score"
                 description="Comprehensive evaluation of your resume's effectiveness"
               />
               <ATSScore
-                score={sampleAnalysisData.atsScore}
-                matches={sampleAnalysisData.atsData.matches}
-                missing={sampleAnalysisData.atsData.missing}
+                score={analysisData.atsScore}
+                matches={analysisData.atsData.matches}
+                missing={analysisData.atsData.missing}
               />
+            </div>
+
+            {/* Career Gaps & Course Recommendations */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <CareerGapAnalysis gaps={analysisData.careerGaps} />
+              <CourseRecommendations courses={analysisData.courseRecommendations} />
             </div>
 
             {/* Strengths & Improvements */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <ResumeStrengths strengths={sampleAnalysisData.strengths} />
-              <ImprovementSuggestions suggestions={sampleAnalysisData.improvements} />
+              <ResumeStrengths strengths={analysisData.strengths} />
+              <ImprovementSuggestions suggestions={analysisData.improvements} />
             </div>
 
             {/* Keywords & Job Matches */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <KeywordMatch 
-                matches={sampleAnalysisData.keywordMatches}
-                industry="Technology"
+                matches={analysisData.keywordMatches}
+                industry={analysisData.targetJobRole || "Technology"}
               />
-              <JobRoleMatch matches={sampleAnalysisData.jobMatches} />
+              <JobRoleMatch matches={analysisData.jobMatches} />
             </div>
           </div>
 
@@ -306,6 +254,33 @@ export default function ResumeAnalyzerPage() {
             <p className="text-secondary mb-6">
               Your resume <strong>{uploadedFile.name}</strong> is ready for AI analysis.
             </p>
+            
+            {/* Target Job Role Input */}
+            <div className="mb-6">
+              <label htmlFor="targetJobRole" className="block text-sm font-medium text-primary mb-2">
+                Target Job Role (Optional)
+              </label>
+              <input
+                type="text"
+                id="targetJobRole"
+                value={targetJobRole}
+                onChange={(e) => setTargetJobRole(e.target.value)}
+                placeholder="e.g., Frontend Developer, Data Scientist"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+              />
+              <p className="text-sm text-secondary mt-2">
+                Enter your target role for more accurate keyword matching
+              </p>
+            </div>
+
+            {/* Error Display */}
+            {error && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+                <p className="text-red-700 text-sm">{error}</p>
+              </div>
+            )}
+
             <button
               onClick={handleAnalyzeResume}
               className="bg-primary text-background px-8 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors duration-200"
