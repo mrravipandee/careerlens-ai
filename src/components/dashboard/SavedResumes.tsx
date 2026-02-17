@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FileText, Download, Share2, Trash2, Eye, Calendar, Star } from 'lucide-react';
 
 interface SavedResume {
@@ -51,9 +52,12 @@ const SavedResumes: React.FC<SavedResumesProps> = ({
           <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-primary mb-2">No Saved Resumes</h3>
           <p className="text-secondary mb-6">Upload and analyze your first resume to get started</p>
-          <button className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+          <Link 
+            href="/resume-analyzer"
+            className="inline-block bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+          >
             Upload Resume
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="space-y-4">
@@ -141,9 +145,12 @@ const SavedResumes: React.FC<SavedResumesProps> = ({
             <h4 className="font-medium text-primary mb-1">Need to analyze a new resume?</h4>
             <p className="text-secondary text-sm">Upload and get instant AI-powered feedback</p>
           </div>
-          <button className="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+          <Link 
+            href="/resume-analyzer"
+            className="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+          >
             Upload New Resume
-          </button>
+          </Link>
         </div>
       </div>
     </div>

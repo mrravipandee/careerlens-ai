@@ -2,17 +2,35 @@
 
 import { Crown, User, Settings, Bell } from 'lucide-react';
 
+interface DashboardStats {
+  totalResumes: number;
+  totalReports: number;
+  totalCareerPaths: number;
+  averageMatchScore: number;
+}
+
 interface DashboardHeaderProps {
   userName: string;
   userPlan: 'free' | 'premium';
   analysisCount: number;
+  stats?: DashboardStats;
+  isLoading?: boolean;
 }
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   userName,
   userPlan,
-  analysisCount
+  analysisCount,
+  stats,
+  isLoading = false
 }) => {
+  const StatValue = ({ value, suffix = '' }: { value: number | string; suffix?: string }) => {
+    if (isLoading) {
+      return <div className="h-8 w-12 bg-gray-200 rounded animate-pulse mx-auto" />;
+    }
+    return <>{value}{suffix}</>;
+  };
+
   return (
     <div className="bg-white rounded-2xl p-6 border border-gray-200">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -63,19 +81,27 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-gray-200">
         <div className="text-center">
-          <div className="text-2xl font-bold text-primary">12</div>
+          <div className="text-2xl font-bold text-primary">
+            <StatValue value={stats?.totalResumes ?? 0} />
+          </div>
           <div className="text-secondary text-sm">Saved Resumes</div>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-primary">8</div>
+          <div className="text-2xl font-bold text-primary">
+            <StatValue value={stats?.totalReports ?? 0} />
+          </div>
           <div className="text-secondary text-sm">Career Reports</div>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-primary">5</div>
+          <div className="text-2xl font-bold text-primary">
+            <StatValue value={stats?.totalCareerPaths ?? 0} />
+          </div>
           <div className="text-secondary text-sm">Career Paths</div>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-primary">92%</div>
+          <div className="text-2xl font-bold text-primary">
+            <StatValue value={stats?.averageMatchScore ?? 0} suffix="%" />
+          </div>
           <div className="text-secondary text-sm">Avg. Match Score</div>
         </div>
       </div>

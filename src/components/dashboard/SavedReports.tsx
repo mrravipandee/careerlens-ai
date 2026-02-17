@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FileText, Download, Share2, BarChart3, Calendar, Eye, Trash2 } from 'lucide-react';
 
 interface AnalysisReport {
@@ -61,9 +62,12 @@ const SavedReports: React.FC<SavedReportsProps> = ({
           <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-primary mb-2">No Analysis Reports</h3>
           <p className="text-secondary mb-6">Generate your first analysis report to see it here</p>
-          <button className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+          <Link 
+            href="/resume-analyzer"
+            className="inline-block bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+          >
             Analyze Resume
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -163,9 +167,12 @@ const SavedReports: React.FC<SavedReportsProps> = ({
             <h4 className="font-semibold mb-1">Ready for a new analysis?</h4>
             <p className="text-white/90 text-sm">Generate updated insights with your latest resume</p>
           </div>
-          <button className="bg-white text-primary px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap">
+          <Link 
+            href="/resume-analyzer"
+            className="bg-white text-primary px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap text-center"
+          >
             Create New Report
-          </button>
+          </Link>
         </div>
       </div>
     </div>

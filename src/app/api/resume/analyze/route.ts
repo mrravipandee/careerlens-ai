@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
+import { connectDB } from "@/lib/db";
 import { getAuthenticatedUser } from "@/lib/auth-middleware";
 import ResumeAnalysis from "@/models/ResumeAnalysis";
+import Resume from "@/models/Resume";
+import CareerReport from "@/models/CareerReport";
 import { generateCourseRecommendations, detectCareerGaps, generateStrengths, generateImprovements, generateJobMatches } from "@/lib/analysis-helpers";
 
 const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://127.0.0.1:8000";
@@ -93,6 +95,8 @@ export async function POST(request: NextRequest) {
     if (user) {
       try {
         await connectDB();
+        
+        // 1. Save to ResumeAnalysis
         const savedAnalysis = await ResumeAnalysis.create({
           userId: user._id,
           fileName: file.name,
@@ -113,6 +117,46 @@ export async function POST(request: NextRequest) {
           summary: pythonResult.suggestions?.join(". ") || "",
         });
         analysisId = savedAnalysis._id.toString();
+
+        // 2. Save/Update Resume record
+        const existingResume = await Resume.findOne({ 
+          userId: user._id, 
+          fileName: file.name 
+        });
+
+        if (existingResume) {
+          // Update existing resume
+          await Resume.findByIdAndUpdate(existingResume._id, {
+            atsScore: overallScore,
+            lastAnalyzed: new Date(),
+          });
+        } else {
+          // Create new resume record
+          await Resume.create({
+            userId: user._id,
+            fileName: file.name,
+            atsScore: overallScore,
+            size: file.size,
+            fileType: file.type.includes("pdf") ? "PDF" : "DOCX",
+            uploadedAt: new Date(),
+            lastAnalyzed: new Date(),
+          });
+        }
+
+        // 3. Create Career Report
+        const reportTitle = `Resume Analysis - ${file.name}`;
+        const reportDescription = `Analysis for ${role} role. ATS Score: ${overallScore}%. Skills found: ${pythonResult.skills_found.length}. Areas for improvement: ${pythonResult.missing_skills.length}.`;
+        
+        await CareerReport.create({
+          userId: user._id,
+          title: reportTitle,
+          description: reportDescription,
+          matchPercentage: overallScore,
+          category: "Skill Assessment",
+          skills: pythonResult.skills_found.slice(0, 10),
+          recommendations: pythonResult.suggestions || improvements.map((i: { action: string }) => i.action).slice(0, 5),
+        });
+
       } catch (dbError) {
         console.error("Failed to save analysis to database:", dbError);
         // Continue without saving - don't fail the request
