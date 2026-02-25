@@ -5,7 +5,7 @@ import { BookOpen, PlayCircle, FileText, Users, Clock, CheckCircle } from 'lucid
 interface LearningResource {
   id: string;
   title: string;
-  type: 'course' | 'book' | 'tutorial' | 'community';
+  type: 'course' | 'book' | 'tutorial' | 'community' | 'video';
   provider: string;
   duration: string;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
@@ -25,6 +25,7 @@ const LearningPathways: React.FC<LearningPathwaysProps> = ({ resources, careerTi
       case 'book': return <BookOpen className="w-5 h-5 text-green-500" />;
       case 'tutorial': return <FileText className="w-5 h-5 text-purple-500" />;
       case 'community': return <Users className="w-5 h-5 text-orange-500" />;
+      case 'video': return <PlayCircle className="w-5 h-5 text-red-500" />;
       default: return <BookOpen className="w-5 h-5 text-gray-500" />;
     }
   };
@@ -35,6 +36,7 @@ const LearningPathways: React.FC<LearningPathwaysProps> = ({ resources, careerTi
       case 'book': return 'bg-green-100 text-green-800';
       case 'tutorial': return 'bg-purple-100 text-purple-800';
       case 'community': return 'bg-orange-100 text-orange-800';
+      case 'video': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };

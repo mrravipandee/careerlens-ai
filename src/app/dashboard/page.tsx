@@ -355,8 +355,12 @@ export default function DashboardPage() {
 
   // Loading component
   const LoadingSpinner = () => (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="w-8 h-8 animate-spin text-primary" />
+    <div className="flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-gray-100">
+      <div className="relative">
+        <div className="w-16 h-16 border-4 border-gray-200 rounded-full"></div>
+        <div className="absolute top-0 left-0 w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+      <p className="mt-4 text-gray-500 font-medium">Loading...</p>
     </div>
   );
 
@@ -447,14 +451,20 @@ export default function DashboardPage() {
   // Show loading while user data is being fetched
   if (!userData) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-primary" />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative inline-block">
+            <div className="w-20 h-20 border-4 border-gray-200 rounded-full"></div>
+            <div className="absolute top-0 left-0 w-20 h-20 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          </div>
+          <p className="mt-6 text-gray-600 font-medium">Loading your dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background py-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <DashboardHeader
@@ -466,27 +476,28 @@ export default function DashboardPage() {
         />
 
         {/* Navigation Tabs */}
-        <div className="bg-white rounded-2xl p-2 mt-8 border border-gray-200">
-          <div className="flex flex-wrap gap-1">
+        <div className="bg-white rounded-2xl p-2 mt-8 border border-gray-100 shadow-sm">
+          <div className="flex flex-wrap gap-2">
             {[
-              { id: 'overview', label: 'Overview', icon: BarChart3 },
-              { id: 'resumes', label: 'Saved Resumes', icon: FileText },
-              { id: 'reports', label: 'Analysis Reports', icon: TrendingUp },
-              { id: 'careers', label: 'Career Paths', icon: Target },
-              { id: 'history', label: 'History', icon: Crown }
+              { id: 'overview', label: 'Overview', icon: BarChart3, color: 'from-blue-500 to-blue-600' },
+              { id: 'resumes', label: 'Saved Resumes', icon: FileText, color: 'from-emerald-500 to-green-600' },
+              { id: 'reports', label: 'Analysis Reports', icon: TrendingUp, color: 'from-purple-500 to-purple-600' },
+              { id: 'careers', label: 'Career Paths', icon: Target, color: 'from-amber-500 to-orange-500' },
+              { id: 'history', label: 'History', icon: Crown, color: 'from-pink-500 to-rose-500' }
             ].map((tab) => {
               const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors flex-1 min-w-[140px] ${
-                    activeTab === tab.id
-                      ? 'bg-primary text-white'
-                      : 'text-secondary hover:text-primary hover:bg-gray-100'
+                  className={`flex items-center gap-2.5 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 flex-1 min-w-[150px] justify-center ${
+                    isActive
+                      ? `bg-gradient-to-r ${tab.color} text-white shadow-lg`
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className={`w-5 h-5 ${isActive ? 'animate-pulse' : ''}`} />
                   {tab.label}
                 </button>
               );
@@ -501,18 +512,24 @@ export default function DashboardPage() {
 
         {/* Premium Upgrade Banner (for free users) */}
         {userData.plan === 'free' && (
-          <div className="mt-8 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl p-6 text-white">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <Crown className="w-12 h-12" />
+          <div className="mt-8 relative overflow-hidden bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 rounded-3xl p-8 text-white shadow-2xl">
+            <div className="absolute inset-0 opacity-20">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full blur-3xl transform -translate-x-1/2 translate-y-1/2" />
+            </div>
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="flex items-center gap-5">
+                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                  <Crown className="w-9 h-9" />
+                </div>
                 <div>
-                  <h3 className="text-xl font-bold mb-2">Upgrade to Premium</h3>
-                  <p className="text-white/90">
-                    Unlock unlimited analyses, advanced insights, and priority support
+                  <h3 className="text-2xl font-bold mb-2">Upgrade to Premium</h3>
+                  <p className="text-white/90 max-w-md">
+                    Unlock unlimited analyses, advanced AI insights, priority support, and exclusive career resources
                   </p>
                 </div>
               </div>
-              <button className="bg-white text-orange-600 px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition-colors whitespace-nowrap">
+              <button className="bg-white text-orange-600 px-8 py-4 rounded-xl font-bold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap hover:-translate-y-0.5">
                 Upgrade Now
               </button>
             </div>

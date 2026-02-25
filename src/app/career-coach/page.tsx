@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, FileText, Share2 } from 'lucide-react';
+import { Download, FileText, Share2, Loader2 } from 'lucide-react';
 
 // Import Components
 import ProfileForm from '@/components/career-coach/ProfileForm';
@@ -32,163 +32,91 @@ interface ProfileData {
   careerGoals: string;
 }
 
-// Sample data
-const sampleCareerRecommendations: CareerPath[] = [
-  {
-    id: '1',
-    title: 'Frontend Developer',
-    match: 92,
-    description: 'Build user-facing web applications using modern frameworks',
-    requiredSkills: ['JavaScript', 'React', 'HTML/CSS', 'TypeScript'],
-    salaryRange: { min: 60000, max: 120000, currency: '$' },
-    growth: 'Very High',
-    demand: 'high',
-    timeline: '6-12 months',
-    locations: ['Remote', 'San Francisco', 'New York', 'Austin']
-  },
-  {
-    id: '2',
-    title: 'Full Stack Developer',
-    match: 85,
-    description: 'Develop both frontend and backend components of web applications',
-    requiredSkills: ['JavaScript', 'Node.js', 'React', 'Database', 'API Design'],
-    salaryRange: { min: 80000, max: 140000, currency: '$' },
-    growth: 'High',
-    demand: 'high',
-    timeline: '12-18 months',
-    locations: ['Hybrid', 'Seattle', 'Boston', 'Chicago']
-  },
-  {
-    id: '3',
-    title: 'UI/UX Developer',
-    match: 78,
-    description: 'Create intuitive user interfaces with focus on user experience',
-    requiredSkills: ['Design Systems', 'Figma', 'CSS', 'JavaScript', 'User Research'],
-    salaryRange: { min: 70000, max: 110000, currency: '$' },
-    growth: 'Medium',
-    demand: 'medium',
-    timeline: '8-14 months',
-    locations: ['Remote', 'Los Angeles', 'Miami', 'Denver']
-  }
-];
+interface RoadmapStep {
+  phase: string;
+  title: string;
+  duration: string;
+  tasks: string[];
+  current?: boolean;
+}
 
-const sampleRoadmap = {
-  title: 'Frontend Developer',
-  timeline: '6-12 months',
-  steps: [
-    {
-      phase: 'foundation',
-      title: 'Foundation Skills',
-      duration: '2-3 months',
-      tasks: [
-        'Learn HTML5 and semantic markup',
-        'Master CSS3 and responsive design',
-        'Understand JavaScript fundamentals',
-        'Learn Git and version control'
-      ],
-      current: true
-    },
-    {
-      phase: 'frameworks',
-      title: 'Modern Frameworks',
-      duration: '3-4 months',
-      tasks: [
-        'Learn React.js and component architecture',
-        'Understand state management (Redux)',
-        'Learn TypeScript for type safety',
-        'Build portfolio projects'
-      ]
-    },
-    {
-      phase: 'advanced',
-      title: 'Advanced Concepts',
-      duration: '2-3 months',
-      tasks: [
-        'Learn testing (Jest, React Testing Library)',
-        'Understand performance optimization',
-        'Learn build tools (Webpack, Vite)',
-        'Contribute to open source projects'
-      ]
-    },
-    {
-      phase: 'job-ready',
-      title: 'Job Ready',
-      duration: '1-2 months',
-      tasks: [
-        'Prepare resume and portfolio',
-        'Practice technical interviews',
-        'Network with professionals',
-        'Apply to entry-level positions'
-      ]
-    }
-  ]
-};
+interface Roadmap {
+  title: string;
+  timeline: string;
+  steps: RoadmapStep[];
+}
 
-const sampleCertifications = [
-  {
-    id: '1',
-    title: 'Google UX Design Professional Certificate',
-    provider: 'Google via Coursera',
-    duration: '6 months',
-    cost: 'Free audit / $49 monthly',
-    level: 'Beginner' as const,
-    rating: 4.8,
-    url: '#',
-    skills: ['UX Design', 'Figma', 'User Research', 'Prototyping'],
-    relevance: 'high' as const
-  },
-  {
-    id: '2',
-    title: 'Meta Front-End Developer Professional Certificate',
-    provider: 'Meta via Coursera',
-    duration: '7 months',
-    cost: 'Free audit / $49 monthly',
-    level: 'Intermediate' as const,
-    rating: 4.7,
-    url: '#',
-    skills: ['React', 'JavaScript', 'HTML/CSS', 'UI Design'],
-    relevance: 'high' as const
-  }
-];
+interface Certification {
+  id: string;
+  title: string;
+  provider: string;
+  duration: string;
+  cost: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  rating: number;
+  url: string;
+  skills: string[];
+  relevance: 'high' | 'medium' | 'low';
+}
 
-const sampleLearningResources = [
-  {
-    id: '1',
-    title: 'The Complete JavaScript Course 2024',
-    type: 'course' as const,
-    provider: 'Udemy',
-    duration: '68 hours',
-    level: 'Beginner' as const,
-    url: '#'
-  },
-  {
-    id: '2',
-    title: 'React - The Complete Guide',
-    type: 'course' as const,
-    provider: 'Udemy',
-    duration: '48 hours',
-    level: 'Intermediate' as const,
-    url: '#'
-  },
-  {
-    id: '3',
-    title: 'You Don\'t Know JS Yet',
-    type: 'book' as const,
-    provider: 'Kyle Simpson',
-    duration: 'Self-paced',
-    level: 'Advanced' as const,
-    url: '#'
-  }
-];
+interface LearningResource {
+  id: string;
+  title: string;
+  type: 'course' | 'book' | 'tutorial' | 'video' | 'community';
+  provider: string;
+  duration: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  url: string;
+}
+
+interface CareerData {
+  recommendations: CareerPath[];
+  roadmap: Roadmap;
+  certifications: Certification[];
+  learningResources: LearningResource[];
+}
 
 export default function CareerCoachPage() {
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [careerData, setCareerData] = useState<CareerData | null>(null);
   const [selectedCareer, setSelectedCareer] = useState<CareerPath | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'roadmap' | 'certifications' | 'learning'>('recommendations');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleProfileUpdate = (data: ProfileData) => {
+  const handleProfileUpdate = async (data: ProfileData) => {
     setProfileData(data);
-    setActiveTab('recommendations');
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch('/api/career-coach', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ profile: data }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to get career recommendations');
+      }
+
+      setCareerData(result.data);
+      setActiveTab('recommendations');
+      
+      // Auto-select first career for roadmap
+      if (result.data.recommendations?.length > 0) {
+        setSelectedCareer(result.data.recommendations[0]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      console.error('Career coach error:', err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCareerSelect = (career: CareerPath) => {
@@ -223,7 +151,7 @@ export default function CareerCoachPage() {
             <ProfileForm onProfileUpdate={handleProfileUpdate} />
             
             {/* Action Buttons */}
-            {profileData && (
+            {careerData && !isLoading && (
               <div className="mt-6 bg-white rounded-2xl p-6 border border-gray-200">
                 <h3 className="font-semibold text-primary mb-4">Career Report</h3>
                 <div className="space-y-3">
@@ -248,8 +176,40 @@ export default function CareerCoachPage() {
 
           {/* Main Content */}
           <div className="xl:col-span-2">
-            {!profileData ? (
-              // Welcome State
+            {/* Loading State */}
+            {isLoading && (
+              <div className="bg-white rounded-2xl p-12 text-center border border-gray-200">
+                <Loader2 className="w-16 h-16 text-primary mx-auto mb-4 animate-spin" />
+                <h2 className="text-2xl font-semibold text-primary mb-4">
+                  Analyzing Your Profile...
+                </h2>
+                <p className="text-secondary max-w-md mx-auto">
+                  Our AI is creating personalized career recommendations, learning paths, and certification suggestions for you.
+                </p>
+              </div>
+            )}
+
+            {/* Error State */}
+            {error && !isLoading && (
+              <div className="bg-red-50 rounded-2xl p-8 text-center border border-red-200">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FileText className="w-8 h-8 text-red-500" />
+                </div>
+                <h2 className="text-2xl font-semibold text-red-700 mb-4">
+                  Something Went Wrong
+                </h2>
+                <p className="text-red-600 mb-6">{error}</p>
+                <button
+                  onClick={() => profileData && handleProfileUpdate(profileData)}
+                  className="px-6 py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {/* Welcome State */}
+            {!profileData && !isLoading && !error ? (
               <div className="bg-white rounded-2xl p-8 text-center border border-gray-200">
                 <FileText className="w-16 h-16 text-primary mx-auto mb-4" />
                 <h2 className="text-2xl font-semibold text-primary mb-4">
@@ -283,8 +243,10 @@ export default function CareerCoachPage() {
                   </div>
                 </div>
               </div>
-            ) : (
-              // Results Section
+            ) : null}
+
+            {/* Results Section */}
+            {careerData && !isLoading && !error && (
               <div className="space-y-8">
                 {/* Navigation Tabs */}
                 <div className="bg-white rounded-2xl p-2 border border-gray-200">
@@ -297,7 +259,7 @@ export default function CareerCoachPage() {
                     ].map((tab) => (
                       <button
                         key={tab.id}
-                        onClick={() => setActiveTab(tab.id as any)}
+                        onClick={() => setActiveTab(tab.id as typeof activeTab)}
                         className={`flex-1 min-w-[150px] px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                           activeTab === tab.id
                             ? 'bg-primary text-white'
@@ -313,34 +275,28 @@ export default function CareerCoachPage() {
                 {/* Tab Content */}
                 {activeTab === 'recommendations' && (
                   <CareerRecommendation
-                    recommendations={sampleCareerRecommendations}
+                    recommendations={careerData.recommendations}
                     onPathSelect={handleCareerSelect}
                   />
                 )}
 
-                {activeTab === 'roadmap' && selectedCareer && (
+                {activeTab === 'roadmap' && careerData.roadmap && (
                   <CareerRoadmap
-                    career={sampleRoadmap}
+                    career={careerData.roadmap}
                     onStepComplete={(phase) => console.log('Step completed:', phase)}
                   />
                 )}
 
-                {activeTab === 'roadmap' && !selectedCareer && (
-                  <div className="text-center py-12">
-                    <p className="text-secondary">Select a career path to view the detailed roadmap</p>
-                  </div>
-                )}
-
                 {activeTab === 'certifications' && (
                   <CertificationSuggestions
-                    certifications={sampleCertifications}
+                    certifications={careerData.certifications}
                     careerTitle={selectedCareer?.title || 'your chosen career'}
                   />
                 )}
 
                 {activeTab === 'learning' && (
                   <LearningPathways
-                    resources={sampleLearningResources}
+                    resources={careerData.learningResources}
                     careerTitle={selectedCareer?.title || 'your chosen career'}
                   />
                 )}
