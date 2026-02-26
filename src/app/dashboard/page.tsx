@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { BarChart3, Target, TrendingUp, FileText, Crown, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -10,6 +10,7 @@ import SavedResumes from '@/components/dashboard/SavedResumes';
 import SavedReports from '@/components/dashboard/SavedReports';
 import SavedCareerPaths from '@/components/dashboard/SavedCareerPaths';
 import AnalysisHistory from '@/components/dashboard/AnalysisHistory';
+import AIAssistant from '@/components/AIAssistant';
 
 // Types for API responses
 interface DashboardStats {
@@ -536,6 +537,17 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* AI Assistant */}
+      <AIAssistant 
+        userName={userData.name}
+        resumeData={resumes.length > 0 ? {
+          fileName: resumes[0].name,
+          atsScore: resumes[0].score,
+          targetJobRole: reports.length > 0 ? reports[0].title : undefined,
+          skillsFound: reports.length > 0 ? reports[0].insights : [],
+        } : undefined}
+      />
     </div>
   );
 }

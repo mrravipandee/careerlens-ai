@@ -1,7 +1,7 @@
 // app/resume-analyzer/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Download, RotateCcw, Zap, Target, TrendingUp, AlertCircle, BookmarkCheck } from 'lucide-react';
 
 // Import Components
@@ -15,6 +15,7 @@ import ImprovementSuggestions from '@/components/resume-analyzer/ImprovementSugg
 import JobRoleMatch from '@/components/resume-analyzer/JobRoleMatch';
 import CourseRecommendations from '@/components/resume-analyzer/CourseRecommendations';
 import CareerGapAnalysis from '@/components/resume-analyzer/CareerGapAnalysis';
+import AIAssistant from '@/components/AIAssistant';
 
 // Import types and API helper
 import { analyzeResume, transformAnalysisData, TransformedAnalysisData } from '@/types/resumeAnalysis';
@@ -89,6 +90,23 @@ export default function ResumeAnalyzerPage() {
     }
   };
 
+  // Prepare resume data for AI Assistant
+  const resumeDataForAssistant = useMemo(() => {
+    if (!analysisData) return undefined;
+    return {
+      fileName: uploadedFile?.name,
+      atsScore: analysisData.atsScore,
+      skillsFound: analysisData.keywordMatches?.filter(k => k.found).map(k => k.keyword) || [],
+      missingSkills: analysisData.keywordMatches?.filter(k => !k.found).map(k => k.keyword) || [],
+      experienceYears: analysisData.experienceYears,
+      education: analysisData.education,
+      targetJobRole: analysisData.targetJobRole,
+      strengths: analysisData.strengths?.map(s => s.title) || [],
+      improvements: analysisData.improvements?.map(i => i.suggestion) || [],
+      jobMatches: analysisData.jobMatches?.map(j => ({ title: j.role, match: j.match })) || [],
+    };
+  }, [analysisData, uploadedFile]);
+
   // Upload State
   if (!uploadedFile && !isAnalyzing && !analysisComplete) {
     return (
@@ -133,6 +151,9 @@ export default function ResumeAnalyzerPage() {
               <p className="text-secondary text-sm">Discover best-fit roles</p>
             </div>
           </div>
+
+          {/* AI Assistant */}
+          <AIAssistant />
         </div>
       </div>
     );
@@ -240,6 +261,9 @@ export default function ResumeAnalyzerPage() {
             </button>
           </div>
         </div>
+
+        {/* AI Assistant */}
+        <AIAssistant resumeData={resumeDataForAssistant} />
       </div>
     );
   }
@@ -288,6 +312,9 @@ export default function ResumeAnalyzerPage() {
               Start AI Analysis
             </button>
           </div>
+
+          {/* AI Assistant */}
+          <AIAssistant />
         </div>
       </div>
     );
